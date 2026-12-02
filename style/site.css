@@ -1,0 +1,920 @@
+/* Écrit par outils/telecharger_polices.py : ne pas modifier à la main. */
+@font-face{ font-family:"Red Hat Display"; font-style:normal; font-weight:700 800; font-display:swap; src:url("../polices/red-hat-display-latin-ext.woff2") format("woff2"); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF }
+@font-face{ font-family:"Red Hat Display"; font-style:normal; font-weight:700 800; font-display:swap; src:url("../polices/red-hat-display-latin.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+@font-face{ font-family:"Red Hat Text"; font-style:normal; font-weight:400 700; font-display:swap; src:url("../polices/red-hat-text-latin-ext.woff2") format("woff2"); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF }
+@font-face{ font-family:"Red Hat Text"; font-style:normal; font-weight:400 700; font-display:swap; src:url("../polices/red-hat-text-latin.woff2") format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+
+/* ============ Structure commune ============ */
+.site{ --pad:48px; --maxw:1160px; --r-card:16px; --r-btn:999px; --h1:58px;
+  --bg:#fff; --fg:#111; --muted:#666; --surface:#fff; --line:#ddd; --accent:#111; --accent-fg:#fff;
+  --f-body:system-ui,sans-serif; --f-display:var(--f-body); --f-ui2:var(--f-body);
+  position:relative; isolation:isolate; overflow:hidden; overflow:clip; min-height:100%; display:flex; flex-direction:column;
+  background-color:var(--bg); color:var(--fg); font:400 16px/1.55 var(--f-body); text-align:left; -webkit-font-smoothing:antialiased }
+.site *,.site *::before,.site *::after{ box-sizing:border-box }
+.site h1,.site h2,.site h3,.site p,.site ul{ margin:0; padding:0 }
+.site img{ display:block; width:100%; height:100%; object-fit:cover }
+.site i,.site em{ font-style:normal }
+.site .s-wrap{ width:100%; max-width:var(--maxw); margin-inline:auto; padding-inline:var(--pad) }
+.site .s-head-in{ display:flex; align-items:center; gap:30px; padding-block:22px }
+.site .s-logo{ font:700 26px/1 var(--f-display); margin-right:auto }
+.site .s-nav{ display:flex; gap:28px; font:500 15px/1 var(--f-ui2) }
+.site .s-nav span{ color:var(--muted) }
+.site .s-nav .on{ color:var(--fg) }
+.site .s-lang{ font:500 13px/1 var(--f-ui2); color:var(--muted); display:flex; gap:8px }
+.site .s-lang b{ color:var(--fg); font-weight:inherit }
+.site .s-hero{ position:relative }
+.site .s-hero .s-wrap{ display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); gap:48px; align-items:center; padding-block:34px 52px }
+.site .s-kicker{ font:600 13px/1.3 var(--f-ui2); letter-spacing:.08em; text-transform:uppercase; color:var(--accent) }
+.site .s-title{ font:var(--h1-w,700) var(--h1)/var(--h1-lh,1.04) var(--f-display); letter-spacing:var(--h1-track,-.02em); margin-top:16px; text-wrap:balance }
+.site .s-lead{ font-size:19px; line-height:1.5; color:var(--muted); margin-top:20px; max-width:33em }
+.site .s-cta{ display:flex; flex-wrap:wrap; gap:14px; margin-top:28px; align-items:center }
+.site .s-btn{ display:inline-flex; align-items:center; padding:14px 24px; border-radius:var(--r-btn); background:var(--accent); color:var(--accent-fg); font:600 16px/1 var(--f-ui2) }
+.site .s-btn.alt{ background:transparent; color:var(--fg); box-shadow:inset 0 0 0 1.5px var(--line) }
+.site .s-ph{ display:grid; place-items:center; width:100%; height:100%; color:#fff; font:700 2.3em/1 var(--f-display);
+  background:linear-gradient(140deg,hsl(var(--h) 62% 52%),hsl(calc(var(--h) + 38) 62% 34%)) }
+.site .s-sec-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:22px }
+.site .s-h2{ font:var(--h2-w,700) 30px/1.15 var(--f-display); letter-spacing:-.01em }
+.site .s-genre{ font:500 13px/1.25 var(--f-ui2); color:var(--muted) }
+.site .s-badge{ justify-self:start; align-self:end; margin-top:8px; font:600 12px/1 var(--f-ui2); padding:6px 10px; border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 15%,transparent); color:var(--accent) }
+.site .s-badge.soon{ background:color-mix(in srgb,var(--fg) 9%,transparent); color:var(--muted) }
+.site .s-foot{ margin-top:auto; border-top:1px solid var(--line) }
+.site .s-foot .s-wrap{ display:flex; flex-wrap:wrap; gap:10px 28px; align-items:center; padding-block:22px; font-size:14px; color:var(--muted) }
+.site .s-copy{ margin-right:auto }
+/* page d'un jeu et page de texte */
+.site .s-game .s-wrap{ padding-block:34px 20px }
+.site .s-game-top{ display:grid; grid-template-columns:minmax(0,280px) minmax(0,1fr); gap:44px; align-items:center }
+.site .s-game-top .s-cover{ aspect-ratio:1; border-radius:var(--r-card); overflow:hidden; box-shadow:0 24px 44px -22px rgb(0 0 0/.45) }
+.site .s-game-top .s-title{ margin-top:12px }
+.site .s-shots{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin-top:44px }
+.site .s-shot{ aspect-ratio:9/16; border-radius:var(--r-card); overflow:hidden; background:var(--surface); box-shadow:inset 0 0 0 1px var(--line) }
+.site .s-prose{ max-width:70ch; padding-block:8px 52px }
+.site .s-prose h2{ font:var(--h2-w,700) 24px/1.2 var(--f-display); margin-top:36px }
+.site .s-prose p{ margin-top:14px }
+.site .s-prose ul{ margin-top:14px; display:grid; gap:8px; padding-left:1.25em }
+.site .s-prose li::marker{ color:var(--accent) }
+.site .s-prose u{ color:var(--accent); text-underline-offset:3px }
+.site .s-meta{ color:var(--muted); font-size:14.5px }
+.site .s-doc .s-wrap{ padding-block:36px 8px }
+.site .s-doc .s-title{ font-size:calc(var(--h1) * .74) }
+
+@container vp (max-width:960px){
+  .site .s-hero .s-wrap{ grid-template-columns:minmax(0,1fr); gap:30px }
+  .site .s-shots{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container vp (max-width:640px){
+  .site{ --pad:20px }
+  .site .s-nav,.site .s-lang{ display:none }
+  .site .s-head-in{ padding-block:16px }
+  .site .s-hero .s-wrap{ padding-block:18px 34px }
+  .site .s-title{ font-size:var(--h1-m,38px) }
+  .site .s-lead{ font-size:17px; margin-top:16px }
+  .site .s-cta{ margin-top:22px }
+  .site .s-game-top{ grid-template-columns:minmax(0,1fr); gap:22px }
+  .site .s-game-top .s-cover{ width:56% }
+  .site .s-doc .s-title{ font-size:calc(var(--h1-m,38px) * .84) }
+}
+
+/* ============ Braise ============ */
+.t-braise{ --feu:#ff7a2b; --bg:#110d0c; --fg:#f6eee8; --muted:#b9aaa0; --surface:#1c1513; --line:#3a2a24; --accent:#ff7a2b; --accent-fg:#0a0502;
+  --f-display:"Red Hat Display","Segoe UI",sans-serif; --f-body:"Red Hat Text","Segoe UI",sans-serif;
+  --h1:62px; --h1-m:38px; --h1-w:800; --h1-track:-.03em; --h1-lh:1.02; --r-card:22px; --r-btn:14px;
+  background-image:radial-gradient(62% 440px at 72% 540px,#ff5a1f73 0,#a3200c38 44%,transparent 80%),
+    radial-gradient(40% 300px at 6% 560px,#ff7a2b2e 0,transparent 100%),
+    radial-gradient(95% 460px at 50% 100%,#ff5a1f73 0,#a3200c3d 45%,transparent 84%),
+    radial-gradient(48% 560px at 98% 44%,#ff6a1f3d 0,transparent 100%),
+    radial-gradient(44% 500px at 0% 68%,#ff7a2b33 0,transparent 100%),
+    radial-gradient(56% 420px at 34% 30%,#a3200c26 0,transparent 100%) }
+/* Les braises : deux semis superposés sur toute la page. Avec « .anime », chacun monte d'une hauteur de motif, en boucle. */
+.t-braise::before,.t-braise::after{ content:""; position:absolute; left:0; right:0; top:0; z-index:-1; pointer-events:none }
+.t-braise::before{ bottom:-780px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='940' height='780'%3E%3Ccircle cx='446' cy='513' r='1.6' fill='%23ff7a2f' opacity='0.60'/%3E%3Ccircle cx='937' cy='376' r='1.6' fill='%23ff9a3d' opacity='0.80'/%3E%3Ccircle cx='565' cy='435' r='1.6' fill='%23ff7a2f' opacity='0.99'/%3E%3Ccircle cx='346' cy='265' r='1.0' fill='%23ff7a2f' opacity='0.40'/%3E%3Ccircle cx='646' cy='263' r='1.3' fill='%23ffb347' opacity='0.36'/%3E%3Ccircle cx='57' cy='714' r='1.4' fill='%23ffb347' opacity='0.99'/%3E%3Ccircle cx='398' cy='346' r='1.6' fill='%23ff7a2f' opacity='0.70'/%3E%3Ccircle cx='829' cy='435' r='2.1' fill='%23ffb347' opacity='0.71'/%3E%3Ccircle cx='477' cy='65' r='1.6' fill='%23ff9a3d' opacity='0.66'/%3E%3Ccircle cx='362' cy='24' r='1.7' fill='%23ff7a2f' opacity='0.98'/%3E%3Ccircle cx='624' cy='278' r='1.2' fill='%23ff9a3d' opacity='0.79'/%3E%3Ccircle cx='107' cy='183' r='1.2' fill='%23ff7a2f' opacity='0.37'/%3E%3Ccircle cx='773' cy='336' r='1.4' fill='%23ff7a2f' opacity='0.79'/%3E%3Ccircle cx='41' cy='159' r='1.6' fill='%23ff7a2f' opacity='0.47'/%3E%3Ccircle cx='654' cy='29' r='1.1' fill='%23ffd98a' opacity='0.74'/%3E%3Ccircle cx='682' cy='401' r='1.2' fill='%23ffd98a' opacity='0.53'/%3E%3Ccircle cx='448' cy='748' r='1.4' fill='%23ff7a2f' opacity='0.65'/%3E%3Ccircle cx='516' cy='142' r='1.8' fill='%23ff7a2f' opacity='0.94'/%3E%3Ccircle cx='6' cy='209' r='1.8' fill='%23ffd98a' opacity='0.47'/%3E%3Ccircle cx='747' cy='391' r='1.0' fill='%23ffb347' opacity='0.99'/%3E%3Ccircle cx='939' cy='393' r='0.7' fill='%23ffd98a' opacity='0.92'/%3E%3Ccircle cx='628' cy='218' r='0.9' fill='%23ff9a3d' opacity='0.67'/%3E%3Ccircle cx='333' cy='534' r='1.3' fill='%23ff7a2f' opacity='0.64'/%3E%3Ccircle cx='580' cy='36' r='1.2' fill='%23ff9a3d' opacity='0.81'/%3E%3Ccircle cx='201' cy='222' r='1.1' fill='%23ffb347' opacity='0.80'/%3E%3Ccircle cx='124' cy='691' r='1.3' fill='%23ff7a2f' opacity='0.48'/%3E%3Ccircle cx='443' cy='46' r='1.5' fill='%23ffd98a' opacity='0.84'/%3E%3Ccircle cx='393' cy='459' r='2.0' fill='%23ff7a2f' opacity='0.73'/%3E%3Ccircle cx='327' cy='287' r='1.7' fill='%23ff7a2f' opacity='0.36'/%3E%3Ccircle cx='668' cy='705' r='1.8' fill='%23ffb347' opacity='0.94'/%3E%3Ccircle cx='503' cy='616' r='1.2' fill='%23ffb347' opacity='0.81'/%3E%3Ccircle cx='178' cy='211' r='1.8' fill='%23ff9a3d' opacity='0.75'/%3E%3Ccircle cx='117' cy='417' r='1.7' fill='%23ff9a3d' opacity='0.73'/%3E%3Ccircle cx='67' cy='277' r='0.8' fill='%23ffd98a' opacity='0.44'/%3E%3Ccircle cx='85' cy='244' r='1.7' fill='%23ff9a3d' opacity='0.59'/%3E%3Ccircle cx='28' cy='381' r='1.3' fill='%23ff7a2f' opacity='0.39'/%3E%3Ccircle cx='559' cy='356' r='1.9' fill='%23ffb347' opacity='0.96'/%3E%3Ccircle cx='7' cy='281' r='1.1' fill='%23ff7a2f' opacity='0.80'/%3E%3Ccircle cx='278' cy='403' r='0.9' fill='%23ffd98a' opacity='0.46'/%3E%3Ccircle cx='437' cy='473' r='1.9' fill='%23ff7a2f' opacity='0.65'/%3E%3Ccircle cx='738' cy='38' r='1.8' fill='%23ff9a3d' opacity='0.70'/%3E%3Ccircle cx='716' cy='308' r='1.6' fill='%23ffb347' opacity='0.98'/%3E%3Ccircle cx='521' cy='531' r='1.2' fill='%23ffb347' opacity='0.56'/%3E%3Ccircle cx='470' cy='281' r='1.1' fill='%23ff7a2f' opacity='0.66'/%3E%3Ccircle cx='753' cy='105' r='1.4' fill='%23ff9a3d' opacity='0.87'/%3E%3Ccircle cx='268' cy='730' r='1.5' fill='%23ff9a3d' opacity='0.88'/%3E%3Ccircle cx='742' cy='474' r='0.9' fill='%23ffd98a' opacity='0.77'/%3E%3Ccircle cx='792' cy='475' r='1.8' fill='%23ff9a3d' opacity='0.63'/%3E%3Ccircle cx='619' cy='265' r='1.8' fill='%23ff9a3d' opacity='0.60'/%3E%3Ccircle cx='376' cy='630' r='0.9' fill='%23ff7a2f' opacity='0.89'/%3E%3Ccircle cx='103' cy='209' r='1.9' fill='%23ffd98a' opacity='0.99'/%3E%3Ccircle cx='860' cy='601' r='1.9' fill='%23ffd98a' opacity='0.89'/%3E%3Ccircle cx='199' cy='686' r='0.7' fill='%23ffd98a' opacity='0.38'/%3E%3Ccircle cx='762' cy='152' r='1.0' fill='%23ffd98a' opacity='0.95'/%3E%3Ccircle cx='923' cy='603' r='1.5' fill='%23ffb347' opacity='0.74'/%3E%3Ccircle cx='96' cy='534' r='1.5' fill='%23ff9a3d' opacity='0.41'/%3E%3Ccircle cx='6' cy='99' r='1.2' fill='%23ff9a3d' opacity='0.76'/%3E%3Ccircle cx='439' cy='495' r='1.2' fill='%23ff9a3d' opacity='0.93'/%3E%3Ccircle cx='26' cy='659' r='0.7' fill='%23ff7a2f' opacity='0.67'/%3E%3Ccircle cx='804' cy='539' r='2.0' fill='%23ff9a3d' opacity='0.71'/%3E%3Ccircle cx='905' cy='292' r='0.8' fill='%23ff7a2f' opacity='0.58'/%3E%3Ccircle cx='218' cy='330' r='1.8' fill='%23ffb347' opacity='0.96'/%3E%3Ccircle cx='29' cy='536' r='1.5' fill='%23ffb347' opacity='0.74'/%3E%3Ccircle cx='552' cy='627' r='1.6' fill='%23ff9a3d' opacity='0.84'/%3E%3Ccircle cx='398' cy='424' r='1.1' fill='%23ff7a2f' opacity='0.60'/%3E%3Ccircle cx='617' cy='263' r='0.8' fill='%23ffd98a' opacity='0.44'/%3E%3Ccircle cx='115' cy='379' r='0.9' fill='%23ffd98a' opacity='0.36'/%3E%3Ccircle cx='215' cy='376' r='1.7' fill='%23ff9a3d' opacity='0.84'/%3E%3Ccircle cx='319' cy='298' r='1.9' fill='%23ff9a3d' opacity='0.57'/%3E%3Ccircle cx='836' cy='496' r='1.6' fill='%23ffb347' opacity='0.50'/%3E%3Ccircle cx='362' cy='478' r='0.9' fill='%23ff9a3d' opacity='0.83'/%3E%3Ccircle cx='237' cy='326' r='0.8' fill='%23ff9a3d' opacity='0.46'/%3E%3Ccircle cx='515' cy='465' r='1.5' fill='%23ff9a3d' opacity='0.57'/%3E%3Ccircle cx='352' cy='707' r='2.0' fill='%23ff9a3d' opacity='0.40'/%3E%3Ccircle cx='587' cy='694' r='2.0' fill='%23ffd98a' opacity='0.75'/%3E%3Ccircle cx='807' cy='111' r='1.2' fill='%23ff9a3d' opacity='0.38'/%3E%3Ccircle cx='309' cy='419' r='1.9' fill='%23ffb347' opacity='0.91'/%3E%3Ccircle cx='154' cy='379' r='0.8' fill='%23ffd98a' opacity='0.46'/%3E%3Ccircle cx='412' cy='220' r='1.9' fill='%23ff7a2f' opacity='0.47'/%3E%3Ccircle cx='258' cy='95' r='1.0' fill='%23ff7a2f' opacity='0.66'/%3E%3Ccircle cx='902' cy='358' r='2.0' fill='%23ff9a3d' opacity='0.64'/%3E%3Ccircle cx='365' cy='213' r='2.0' fill='%23ff7a2f' opacity='0.51'/%3E%3Ccircle cx='494' cy='567' r='1.4' fill='%23ffd98a' opacity='0.58'/%3E%3Ccircle cx='288' cy='19' r='1.9' fill='%23ffd98a' opacity='0.60'/%3E%3Ccircle cx='909' cy='704' r='0.9' fill='%23ff9a3d' opacity='0.73'/%3E%3Ccircle cx='169' cy='330' r='1.9' fill='%23ff7a2f' opacity='0.38'/%3E%3Ccircle cx='110' cy='240' r='0.9' fill='%23ffb347' opacity='0.86'/%3E%3Ccircle cx='519' cy='399' r='1.1' fill='%23ffb347' opacity='0.96'/%3E%3Ccircle cx='137' cy='178' r='1.9' fill='%23ffd98a' opacity='0.96'/%3E%3Ccircle cx='497' cy='286' r='1.0' fill='%23ff7a2f' opacity='0.85'/%3E%3C/svg%3E") 0 0/940px 780px }
+.t-braise::after{ bottom:-620px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='620'%3E%3Cdefs%3E%3CradialGradient id='h'%3E%3Cstop offset='0' stop-color='%23ffe2a8'/%3E%3Cstop offset='.35' stop-color='%23ff7a2b' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23ff7a2b' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='115' cy='428' r='7.2' fill='url(%23h)' opacity='0.69'/%3E%3Ccircle cx='151' cy='491' r='8.0' fill='url(%23h)' opacity='0.71'/%3E%3Ccircle cx='354' cy='146' r='4.0' fill='url(%23h)' opacity='0.62'/%3E%3Ccircle cx='410' cy='43' r='8.0' fill='url(%23h)' opacity='0.54'/%3E%3Ccircle cx='163' cy='26' r='9.0' fill='url(%23h)' opacity='0.84'/%3E%3Ccircle cx='613' cy='382' r='4.2' fill='url(%23h)' opacity='0.60'/%3E%3Ccircle cx='348' cy='72' r='8.8' fill='url(%23h)' opacity='0.62'/%3E%3Ccircle cx='108' cy='507' r='4.6' fill='url(%23h)' opacity='0.96'/%3E%3Ccircle cx='317' cy='342' r='5.7' fill='url(%23h)' opacity='0.69'/%3E%3Ccircle cx='131' cy='23' r='8.3' fill='url(%23h)' opacity='0.54'/%3E%3Ccircle cx='546' cy='129' r='8.8' fill='url(%23h)' opacity='0.94'/%3E%3Ccircle cx='528' cy='473' r='6.9' fill='url(%23h)' opacity='0.84'/%3E%3Ccircle cx='86' cy='295' r='8.1' fill='url(%23h)' opacity='0.52'/%3E%3Ccircle cx='646' cy='550' r='6.0' fill='url(%23h)' opacity='0.62'/%3E%3Ccircle cx='316' cy='239' r='9.0' fill='url(%23h)' opacity='0.63'/%3E%3Ccircle cx='19' cy='58' r='7.6' fill='url(%23h)' opacity='1.00'/%3E%3C/svg%3E") 0 0/700px 620px }
+.anime .t-braise::before{ animation:braise-a 70s linear infinite }
+.anime .t-braise::after{ animation:braise-b 40s linear infinite }
+@keyframes braise-a{ to{ transform:translateY(-780px) } }
+@keyframes braise-b{ to{ transform:translateY(-620px) } }
+@media (prefers-reduced-motion:reduce){ .anime .t-braise::before,.anime .t-braise::after{ animation:none } }
+.t-braise .s-logo{ font:800 26px/1 var(--f-display); letter-spacing:-.03em; display:flex; align-items:center; gap:10px }
+.t-braise .s-logo::before{ content:""; width:16px; height:16px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#ffd98a,#ff7a2b 55%,#b3300c); box-shadow:0 0 14px #ff7a2bcc }
+.t-braise .s-kicker{ letter-spacing:.14em }
+.t-braise .s-title em{ background:linear-gradient(90deg,#ffc24a,#ff6a1f); -webkit-background-clip:text; background-clip:text; color:transparent }
+.t-braise .s-btn{ font:800 16px/1 var(--f-display); padding:16px 26px; background:linear-gradient(#ffb04a,#ff6a1f 60%,#d9480f); box-shadow:inset 0 2px 0 #ffd9a0,inset 0 -3px 0 #a8380c,0 16px 30px -14px #ff6a1fb3 }
+.t-braise .s-btn.alt{ background:linear-gradient(#3b2e29,#241b18); color:var(--fg); box-shadow:inset 0 1.5px 0 #5c4b44,inset 0 -2px 0 #120c0a }
+.t-braise .s-art .s-cover,.t-braise .s-game-top .s-cover{ border-radius:26px; box-shadow:0 0 0 1px #ffffff1a,0 30px 60px -20px #000,0 0 60px -12px #ff6a1f80 }
+.t-braise .s-h2{ font-weight:800; font-size:32px; letter-spacing:-.02em }
+.t-braise .s-foot{ border-top:1px solid #ff7a2b40 }
+.t-braise .s-genre{ color:var(--feu) }
+.t-braise .s-badge{ background:var(--feu); color:#1a0d06; font-weight:700 }
+.t-braise .s-badge.soon{ background:#ffffff0f; color:var(--muted) }
+.t-braise .s-shot{ border-radius:18px }
+.t-braise .s-prose u{ color:var(--feu) }
+.t-braise .s-doc{ background:#110d0cb8 }
+
+/* ============ Compléments du site réel ============
+   structure.css et braise.css viennent de la maquette choisie ; ce fichier ajoute ce dont une vraie page a besoin :
+   liens, survols, navigation sur téléphone, textes longs, bascule de langue des politiques. */
+html{ scroll-behavior:smooth; background:#110d0c }
+body{ margin:0 }
+.vp{ container-type:inline-size; container-name:vp }
+.site{ min-height:100vh }
+.site a{ color:inherit; text-decoration:none }
+.site a:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; border-radius:6px }
+.site .s-saut{ position:absolute; left:16px; top:-80px; z-index:10; background:var(--accent); color:var(--accent-fg); padding:10px 14px; border-radius:10px; font-weight:700 }
+.site .s-saut:focus{ top:12px }
+/* Une galerie ou une rubrique vide reste dans la page, cachée, pour que le mode édition puisse la remplir. */
+.site [hidden]{ display:none !important }
+
+.site .s-nav a,.site .s-lang a{ color:var(--muted); transition:color .15s }
+.site .s-nav a:hover,.site .s-lang a:hover{ color:var(--fg) }
+.site a.s-btn{ transition:transform .15s,filter .15s }
+.site a.s-btn:hover{ transform:translateY(-2px); filter:brightness(1.08) }
+.site .s-btn.attente{ background:linear-gradient(#3b2e29,#241b18); color:var(--muted); box-shadow:inset 0 1.5px 0 #5c4b44,inset 0 -2px 0 #120c0a }
+
+/* Filtres de la liste : des boutons radio présentés en pastilles, sans script. Un navigateur qui ne connaît pas :has()
+   ne les voit pas et garde la liste entière. */
+.site .s-sec-head{ flex-wrap:wrap; align-items:center; row-gap:16px }
+.site .s-filtres{ display:none; position:relative; flex-wrap:wrap; gap:8px }
+.site .s-filtres input{ position:absolute; width:1px; height:1px; margin:0; opacity:0; pointer-events:none }
+.site .s-filtres label{ display:flex; align-items:baseline; gap:7px; padding:10px 16px; border-radius:999px; box-shadow:inset 0 0 0 1px var(--line);
+  font:500 14.5px/1.2 var(--f-body); color:var(--muted); cursor:pointer; user-select:none; transition:color .15s,background-color .15s }
+.site .s-filtres label span{ font-size:12.5px; opacity:.85 }
+.site .s-filtres label:hover{ color:var(--fg) }
+.site .s-filtres input:checked + label{ background:var(--accent); color:var(--accent-fg); box-shadow:none; font-weight:700 }
+.site .s-filtres input:focus-visible + label{ outline:2px solid var(--accent); outline-offset:3px }
+@supports selector(:has(a)){
+  .site .s-filtres{ display:flex }
+}
+
+/* État d'un jeu et avancement. « Bientôt » est le seul état mis en couleur ; les autres restent discrets. */
+.site .s-badge.proche{ background:#ff7a2b26; color:var(--feu) }
+.site .s-jauge{ display:block; height:8px; border-radius:999px; background:#ffffff14; overflow:hidden }
+.site .s-jauge i{ display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffc24a,#ff6a1f); box-shadow:0 0 12px #ff6a1fb3 }
+.site .s-avancement{ display:grid; grid-template-columns:auto minmax(120px,1fr) auto auto; align-items:center; gap:10px 20px; margin-top:30px; padding:16px 22px;
+  background:linear-gradient(#241a17e0,#181211eb); border:1px solid var(--line); border-radius:18px; box-shadow:inset 0 1px 0 #ffffff12; transition:transform .2s,border-color .2s }
+.site a.s-avancement:hover{ transform:translateY(-2px); border-color:#ff7a2b66 }
+/* Fiche en simple aperçu : pas de page d'avancement, donc pas de lien. */
+.site :where(div).s-avancement{ grid-template-columns:auto minmax(120px,1fr) auto }
+.site .s-av-titre{ font:700 17px/1.2 var(--f-display) }
+.site .s-av-chiffre{ color:var(--muted); font-weight:500; white-space:nowrap }
+.site .s-av-lien{ color:var(--feu); font-weight:700; white-space:nowrap }
+.site .s-av-tete{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:22px }
+.site .s-prose .s-av-grand{ margin:0; font:800 34px/1 var(--f-display); letter-spacing:-.02em }
+.site .s-av-tete .s-badge{ margin:0; align-self:center; font-size:13px; padding:7px 12px }
+.site .s-jauge.grande{ height:12px; margin-top:14px }
+.site .s-prose .s-av-resume{ margin-top:22px; font-size:18px; line-height:1.5 }
+.site .s-prose .s-av-pause{ margin-top:16px; padding:12px 16px; border-left:3px solid var(--accent); background:#ffffff0a; border-radius:0 12px 12px 0 }
+
+/* Page /edition/, où Lucas allume le mode édition. Le reste du mode édition a sa feuille à part (edition/edition.css),
+   que seul son navigateur charge. */
+.site .s-ed-page fieldset{ margin:18px 0 0; padding:14px 18px 16px; border:1px solid var(--line); border-radius:14px; display:grid; gap:10px }
+.site .s-ed-page legend{ padding:0 6px; font-weight:700 }
+.site .s-ed-page label{ display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.site .s-ed-page input:not([type=radio]){ flex:1; min-width:180px; padding:9px 12px; border-radius:10px; border:1px solid var(--line); background:#110d0c; color:var(--fg); font:inherit }
+.site .s-ed-page fieldset p{ margin:0; color:var(--muted); font-size:14.5px }
+.site .s-ed-page button.s-btn{ border:0; cursor:pointer }
+.site .s-prose .s-ed-etat{ padding:12px 16px; border-left:3px solid var(--accent); background:#ffffff0a; border-radius:0 12px 12px 0 }
+
+.site .s-apropos .s-wrap{ padding-block:0 76px }
+.site .s-apropos-in{ display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr); gap:44px; align-items:start;
+  background:linear-gradient(#241a17e0,#181211eb); border:1px solid var(--line); border-radius:var(--r-card); padding:34px 38px; box-shadow:inset 0 1px 0 #ffffff12 }
+.site .s-apropos p{ color:var(--muted); margin-top:12px; max-width:36em }
+.site .s-apropos .s-btn{ margin-top:6px }
+
+/* Sous les boutons du haut de l'accueil : combien de jeux et d'applications, et combien sont sortis (comptés à la
+   construction). Une ligne discrète, les nombres un peu plus clairs. */
+.site .s-chiffres{ margin-top:18px; font:500 15px/1.45 var(--f-body); color:var(--muted) }
+.site .s-chiffres b{ font-weight:700; color:var(--fg) }
+
+/* Bas de page : le nom en très grand et l'adresse de contact en bouton (le style de « Voir les jeux ») ; dessous, en
+   petit, les droits et les mentions légales. Le nom suit la largeur de la page (cqi), borné pour tenir de 320 à 2560 px. */
+.site .s-foot .s-wrap{ display:block; padding-block:clamp(40px,6cqi,80px) 24px; font-size:14px; color:var(--muted) }
+.site .s-foot-haut{ display:flex; flex-wrap:wrap; align-items:last baseline; justify-content:space-between; gap:18px 40px }
+.site .s-foot-nom{ font:800 clamp(64px,19cqi,224px)/.84 var(--f-display); letter-spacing:-.04em; white-space:nowrap; color:var(--fg);
+  margin-left:-.045em; text-shadow:0 0 70px #ff6a1f40 }
+.site .s-foot-bas{ display:flex; flex-wrap:wrap; gap:10px 28px; align-items:center; margin-top:clamp(30px,4cqi,48px); padding-top:20px;
+  border-top:1px solid var(--line) }
+.site .s-foot-bas a{ transition:color .15s }
+.site .s-foot-bas a:hover{ color:var(--fg) }
+
+/* Galerie : la forme des vignettes suit celle de la première capture (--forme) ; un jeu en paysage en a trois par rangée. */
+.site .s-shot{ aspect-ratio:var(--forme,9/16) }
+.site .s-shots.n5{ grid-template-columns:repeat(5,minmax(0,1fr)) }
+.site .s-shots.n6{ grid-template-columns:repeat(6,minmax(0,1fr)) }
+.site .s-shots.paysage{ grid-template-columns:repeat(3,minmax(0,1fr)) }
+.site a.s-shot{ display:block; cursor:zoom-in; transition:transform .2s }
+
+/* Capture ouverte en grand : une fenêtre <dialog> transparente qui couvre l'écran ; un clic à côté de l'image la ferme. */
+/* Un glissement du doigt de gauche à droite sur la photo la change ; il ne doit jamais faire reculer le navigateur (retour de
+   l'historique par glissement, sur un écran tactile de PC) : le navigateur ne prend que le défilement vertical et le zoom à deux
+   doigts (gardé pour lire une capture de près). */
+html:has(.s-visionneuse[open]){ overflow:hidden; overscroll-behavior:none }
+.site .s-visionneuse,.site .s-visionneuse *{ touch-action:pan-y pinch-zoom; overscroll-behavior:contain }
+.site .s-visionneuse{ position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0;
+  background:none; color:var(--fg); overflow:hidden }
+.site .s-visionneuse[open]{ display:grid; place-items:center }
+.site .s-visionneuse::backdrop{ background:#0b0807eb }
+.site .s-visionneuse img{ width:auto; height:auto; max-width:min(94vw,1500px); max-height:86vh; max-height:86dvh; object-fit:contain; border-radius:16px;
+  box-shadow:0 0 0 1px #ffffff1a,0 30px 80px -20px #000,0 0 90px -30px #ff6a1f80 }
+.site .s-visionneuse button{ position:absolute; display:grid; place-items:center; width:46px; height:46px; padding:0 0 3px; border:0; border-radius:50%; cursor:pointer;
+  background:linear-gradient(#3b2e29,#241b18); color:var(--fg); box-shadow:inset 0 1.5px 0 #5c4b44,inset 0 -2px 0 #120c0a; font:700 24px/1 var(--f-display) }
+.site .s-visionneuse button:hover{ filter:brightness(1.25) }
+.site .s-visionneuse button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px }
+.site .s-v-fermer{ top:16px; right:16px }
+.site .s-v-prec{ left:16px; top:50%; translate:0 -50% }
+.site .s-v-suiv{ right:16px; top:50%; translate:0 -50% }
+.site .s-v-compte{ position:absolute; bottom:14px; left:0; right:0; text-align:center; color:var(--muted); font:500 14px/1 var(--f-body); pointer-events:none }
+.site .s-visionneuse.seule .s-v-prec,.site .s-visionneuse.seule .s-v-suiv,.site .s-visionneuse.seule .s-v-compte{ display:none }
+.site a.s-shot:hover{ transform:translateY(-4px) }
+.site .s-retour{ display:inline-block; margin-top:30px; color:var(--muted); font-weight:500 }
+.site .s-retour:hover{ color:var(--fg) }
+
+.site .s-prose h3{ font:700 19px/1.3 var(--f-display); margin-top:26px }
+.site .s-prose ol{ margin:14px 0 0; padding-left:1.4em; display:grid; gap:8px }
+.site .s-prose a{ color:var(--feu); text-decoration:underline; text-underline-offset:3px }
+.site .s-prose a.s-retour{ color:var(--muted); text-decoration:none }
+.site .s-prose .s-kicker a{ color:inherit; text-decoration:none }
+.site .s-tableau{ overflow-x:auto; margin-top:16px }
+.site .s-prose table{ border-collapse:collapse; width:100%; font-size:.95em }
+.site .s-prose th,.site .s-prose td{ border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top }
+.site .s-prose th{ background:#ffffff0a }
+.site .s-prose blockquote{ margin:18px 0 0; padding:14px 18px; border-left:3px solid var(--accent); background:#ffffff0a; border-radius:0 14px 14px 0 }
+.site .s-prose blockquote p:first-child{ margin-top:0 }
+.site .s-prose mark{ background:#ffb04a33; color:#ffd9a0; padding:2px 7px; border-radius:6px }
+.site .s-doc .s-wrap{ padding-bottom:76px }
+.site .s-introuvable{ display:grid; gap:44px; padding-block:30px }
+
+.site .s-langues{ display:flex; gap:8px; margin-bottom:26px }
+.site .s-prose .s-langues a{ padding:9px 16px; border-radius:999px; box-shadow:inset 0 0 0 1px var(--line); font-weight:500; color:var(--muted); text-decoration:none }
+html[data-langue="fr"] .site .s-langues a[data-l="fr"],html[data-langue="en"] .site .s-langues a[data-l="en"]{ background:var(--accent); color:var(--accent-fg); box-shadow:none }
+html[data-langue="fr"] .site [data-bloc="en"],html[data-langue="en"] .site [data-bloc="fr"]{ display:none }
+.site [data-bloc] + [data-bloc]{ margin-top:60px; padding-top:44px; border-top:1px solid var(--line) }
+html[data-langue] .site [data-bloc] + [data-bloc]{ margin-top:0; padding-top:0; border-top:0 }
+
+@media (prefers-reduced-motion:no-preference){
+  .site .s-hero-txt > *{ animation:entree .7s cubic-bezier(.2,.7,.2,1) both }
+  .site .s-hero-txt > :nth-child(2){ animation-delay:.07s }
+  .site .s-hero-txt > :nth-child(3){ animation-delay:.14s }
+  .site .s-hero-txt > :nth-child(4){ animation-delay:.21s }
+  .site .s-hero-txt > :nth-child(5){ animation-delay:.28s }
+}
+@keyframes entree{ from{ opacity:0; transform:translateY(14px) } }
+/* Page de liens (/jouer/, /en/play/), ouverte depuis les profils TikTok, Instagram et YouTube : une colonne de gros boutons,
+   tous visibles sur un téléphone sans défiler, ou presque. */
+.site .s-liens .s-wrap{ max-width:calc(620px + 2 * var(--pad)); padding-block:10px 40px }
+.site .s-liens .s-title{ margin-top:0; font-size:46px }
+.site .s-liens .s-lead{ margin-top:14px }
+.site .s-jouer-liste{ list-style:none; display:grid; gap:14px; margin-top:26px }
+.site .s-jouer{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:18px; padding:14px 18px 14px 14px;
+  border-radius:var(--r-card); border:1px solid var(--line); background:linear-gradient(#241a17e0,#181211eb);
+  box-shadow:inset 0 1px 0 #ffffff12,0 22px 30px -26px #ff6a1f; transition:transform .15s,border-color .15s }
+.site a.s-jouer:hover{ transform:translateY(-2px); border-color:#ff7a2b66 }
+.site a.s-jouer:active{ transform:scale(.985) }
+.site a.s-jouer:focus-visible{ border-radius:var(--r-card) }
+.site .s-jouer-icone{ width:84px; height:84px; border-radius:20px; box-shadow:0 0 0 1px #ffffff1a }
+.site .s-jouer-txt{ display:grid; gap:4px; min-width:0 }
+.site .s-jouer-nom{ font:800 20px/1.2 var(--f-display); letter-spacing:-.01em; text-wrap:balance }
+.site .s-jouer-accroche{ font-size:14.5px; line-height:1.4; color:var(--muted) }
+.site .s-jouer-aller{ padding:13px 18px; font-size:15px }
+.site .s-jouer-bas{ margin-top:24px; font-size:14px; color:var(--muted) }
+.site .s-jouer-bas span{ display:block }
+.site .s-jouer-bas a{ white-space:nowrap; text-decoration:underline; text-underline-offset:3px; color:var(--fg) }
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto }
+  .site a.s-btn,.site a.s-card,.site a.s-shot,.site a.s-avancement,.site .s-filtres label,.site a.s-dispo,.site a.s-jouer,.site .s-tel-cadre,.site .s-tel-carte,.site .s-foot-bas a{ transition:none }
+}
+
+@container vp (max-width:960px){
+  .site .s-shots.n5,.site .s-shots.n6{ grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .site .s-shots.paysage{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+  /* Le lien « Voir l'avancement » passe sous la jauge : sur une seule ligne, les quatre ne tenaient pas. */
+  .site .s-avancement{ grid-template-columns:auto minmax(120px,1fr) auto }
+  .site .s-av-lien{ grid-column:1 / -1 }
+}
+/* Téléphone : pas de menu caché, la navigation passe sur une deuxième ligne. */
+@container vp (max-width:640px){
+  .site .s-nav,.site .s-lang{ display:flex }
+  .site .s-head-in{ flex-wrap:wrap; row-gap:12px }
+  .site .s-nav{ order:3; flex-basis:100%; gap:22px }
+  .site .s-apropos-in{ grid-template-columns:minmax(0,1fr); padding:24px 22px; gap:26px }
+  /* Titre, jauge, pourcentage et lien l'un sous l'autre : côte à côte, le titre et le pourcentage se chevauchaient. */
+  .site .s-avancement{ grid-template-columns:minmax(0,1fr); padding:16px 18px }
+  .site .s-av-chiffre{ white-space:normal }
+  .site .s-shots.n5,.site .s-shots.n6{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+  /* Une capture en paysage prend toute la largeur : le téléphone ne l'agrandirait pas davantage. */
+  .site .s-shots.paysage{ grid-template-columns:minmax(0,1fr) }
+  .site .s-visionneuse img{ max-width:100vw; max-height:76vh; max-height:76dvh; border-radius:10px }
+  .site .s-v-prec,.site .s-v-suiv{ top:auto; bottom:14px; translate:none }
+  .site .s-v-compte{ bottom:30px }
+  .site .s-chiffres{ margin-top:16px; font-size:14.5px }
+  /* Le nom prend presque toute la largeur ; le bouton passe dessous. */
+  .site .s-foot-nom{ font-size:clamp(64px,26cqi,224px) }
+  /* Page de liens (/jouer/) au téléphone : plus serrée, sans les accroches, pour voir tous les boutons sans défiler.
+     Son en-tête (le seul sans .p-head : ni menu ni barre) garde les 58 px de main, avec les cibles de 44 px du site réuni :
+     sans cela, le « padding-block:6px 0 » du téléphone le ramenait à 50 px et collait le titre au logo. */
+  .site .s-head:not(.p-head) .s-head-in{ padding-block:7px }
+  .site .s-liens .s-wrap{ padding-block:2px 28px }
+  .site .s-liens .s-title{ font-size:30px }
+  .site .s-liens .s-lead{ margin-top:8px; font-size:15.5px }
+  .site .s-jouer-liste{ gap:10px; margin-top:16px }
+  .site .s-jouer{ gap:12px; padding:10px 12px 10px 10px }
+  .site .s-jouer-icone{ width:62px; height:62px; border-radius:15px }
+  .site .s-jouer-nom{ font-size:17px }
+  .site .s-jouer-accroche{ display:none }
+  .site .s-jouer-aller{ padding:12px 14px; font-size:14px }
+  .site .s-jouer-bas{ margin-top:16px }
+}
+
+/* ==================== Maquette « atelier » (novembre 2026) ====================
+   Le site rangé dans le temps : ce qui vient de sortir, ce qui sort bientôt, ce qui se fabrique.
+   Des classes nouvelles (at-…) ; les règles existantes ne sont pas réécrites, seulement complétées (liste dans atelier.md). */
+
+/* ---------- En-tête : 44 px au doigt pour le menu et la langue ---------- */
+.site .s-head-in{ padding-block:13px }
+.site .s-nav a,.site .s-lang a,.site .s-lang b{ display:inline-flex; align-items:center; min-height:44px }
+.site .s-lang{ gap:0 }
+.site .s-lang a,.site .s-lang b{ justify-content:center; min-width:44px }
+.site .s-retour{ display:inline-flex; align-items:center; min-height:44px }
+.site .s-logo{ min-height:44px }
+.site .s-foot-bas a{ display:inline-flex; align-items:center; min-height:44px }
+.site .at-atelier .s-filtres label{ align-items:center; min-height:44px }
+
+/* ---------- Petits éléments communs ---------- */
+.site .at-sur{ display:flex; align-items:center; gap:9px; font:700 12px/1.2 var(--f-ui2); letter-spacing:.13em; text-transform:uppercase; color:var(--feu) }
+.site .at-point{ flex:none; width:8px; height:8px; border-radius:50%; background:var(--feu); box-shadow:0 0 10px #ff6a1f }
+.site .at-lien{ display:inline-flex; align-items:center; min-height:44px; color:var(--feu); font-weight:700 }
+.site .at-lien:hover{ color:#ffb04a }
+.site .at-nom{ display:block; font:800 17px/1.2 var(--f-display); letter-spacing:-.01em }
+.site .at-pc{ font:800 16px/1 var(--f-display); white-space:nowrap }
+.site .at-note{ font-size:14px; line-height:1.45; color:var(--muted) }
+.site .at-carte{ position:relative; border-radius:var(--r-card); border:1px solid var(--line); background:linear-gradient(#241a17e0,#181211eb);
+  box-shadow:inset 0 1px 0 #ffffff12,0 22px 30px -26px #ff6a1f; padding:22px }
+/* Le libellé d'un projet : un point de couleur et un mot, sans fond, pour ne plus ressembler à un bouton. */
+.site .at-etiquette{ display:inline-flex; align-items:center; gap:8px; font:700 14px/1.2 var(--f-ui2); color:var(--fg); white-space:nowrap }
+.site .at-etiquette::before{ content:""; width:9px; height:9px; border-radius:50%; background:var(--c,var(--feu)); box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--feu)) 22%,transparent) }
+.site .at-etape{ --c:var(--feu) } /* une étape sans couleur ci-dessous (Prototype, ou posée à la main) garde la couleur du site */
+.site [data-etape="bientot"]{ --c:#ff7a2b }
+.site [data-etape="finition"]{ --c:#ffb04a }
+.site [data-etape="developpement"]{ --c:#c9875c }
+.site [data-etape="pause"]{ --c:#7d6d64 }
+/* Bouton Google Play : le bouton orange du site, avec un triangle dessiné dans la page. */
+.site .at-play{ gap:9px; justify-content:center; min-height:48px; white-space:nowrap }
+.site .at-play svg{ width:15px; height:15px; flex:none; fill:currentColor }
+.site .at-play.petit{ min-height:44px; padding:0 16px; font-size:15px }
+/* Jauge à crans : 35, 60 et 80 % marqués d'une encoche. */
+.site .at-piste{ position:relative; display:block }
+.site .at-piste .s-jauge{ height:10px }
+.site .at-cran{ position:absolute; top:-3px; bottom:-3px; left:var(--x); width:3px; translate:-50% 0; border-radius:2px; background:#14100e }
+
+/* ---------- Le mois en tête du journal (M5) : la frise des sorties de novembre ---------- */
+.site .at-mois{ margin:0 0 22px }
+.site .at-mois-titre{ font:500 15px/1.4 var(--f-body); color:var(--muted) }
+.site .at-mois-titre b{ color:var(--fg); font-weight:700 }
+/* Novembre sur une ligne : un cran par jour, une icône par sortie, posée sur son jour (--j). */
+.site .at-mois-piste{ --ic:40px; position:relative; height:calc(var(--ic) + 34px); margin-top:10px }
+.site .at-mois-piste::before,.site .at-mois-piste::after{ content:""; position:absolute; left:calc(var(--ic) / 2); right:calc(var(--ic) / 2) }
+.site .at-mois-piste::before{ top:calc(var(--ic) + 11px); height:2px; border-radius:2px; background:linear-gradient(90deg,#ff7a2b40,#ff7a2b 80%,#ff7a2b40) }
+.site .at-mois-piste::after{ top:calc(var(--ic) + 8px); height:8px; background:repeating-linear-gradient(90deg,#ffffff30 0 1px,transparent 1px calc(100% / var(--d,29))) }
+.site .at-mois-piste ol{ list-style:none; margin:0; padding:0 }
+.site .at-mois-piste li{ position:absolute; top:0; z-index:1; width:var(--ic); left:calc((100% - var(--ic)) * (var(--j) - 1) / var(--d,29)) }
+.site .at-mois-piste a{ position:relative; display:block; border-radius:12px }
+.site .at-mois-piste a::after{ content:""; position:absolute; inset:-4px -2px -28px }
+.site .at-mois-piste img{ width:var(--ic); height:var(--ic); border-radius:11px; box-shadow:0 0 0 2px #17110f,0 0 0 3px #ffffff24; transition:transform .15s }
+.site .at-mois-piste a:hover img,.site .at-mois-piste a:focus-visible img{ transform:translateY(-3px) }
+.site .at-mois-jour{ position:absolute; left:50%; top:calc(var(--ic) + 6px); translate:-50% 0; display:grid; justify-items:center; gap:5px;
+  font:700 12px/1 var(--f-ui2); color:var(--muted) }
+.site .at-mois-jour::before{ content:""; width:10px; height:10px; border-radius:50%; background:var(--feu); box-shadow:0 0 10px #ff6a1f }
+.site .at-mois-bornes{ display:flex; justify-content:space-between; font:500 12px/1 var(--f-ui2); color:#b9aaa099; margin-top:-12px; pointer-events:none }
+
+.site .at-date{ font:500 14px/1.35 var(--f-body); color:var(--muted) }
+.site .at-date b{ color:var(--fg); font-weight:600 }
+.site .at-date.at-derniere{ color:#ffb27a; font-weight:600 }
+.site .at-accroche{ color:var(--muted); font-size:16px; line-height:1.45; max-width:30em }
+
+/* ---------- Titres de rubrique ---------- */
+.site .at-section > .s-wrap{ padding-block:40px 24px }
+.site .at-tete{ display:grid; gap:8px; margin-bottom:22px }
+.site .at-tete-note{ color:var(--muted); font-size:15.5px; line-height:1.5; max-width:42em }
+
+/* ---------- À jouer maintenant : les jeux sortis, du plus récent au plus ancien ---------- */
+.site .at-jeux{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:18px }
+/* Sur ordinateur, une carte : la capture, l'icône posée sur son bord, le texte, Google Play. */
+.site .at-jeu{ position:relative; display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"photo" "txt" "play"; grid-template-rows:auto 1fr auto;
+  gap:12px; padding:10px 10px 12px; border-radius:var(--r-card); border:1px solid var(--line); background:linear-gradient(#241a17e0,#181211eb);
+  box-shadow:inset 0 1px 0 #ffffff12,0 22px 30px -26px #ff6a1f; transition:transform .2s,border-color .2s }
+.site .at-jeu:hover{ transform:translateY(-4px); border-color:#ff7a2b66 }
+.site .at-jeu:has(.at-etire:focus-visible){ outline:2px solid var(--accent); outline-offset:3px }
+.site .at-jeu .at-etire:focus-visible{ outline:none }
+.site .at-jeu-photo{ grid-area:photo; display:block; aspect-ratio:9/16; border-radius:14px; overflow:hidden; background:#0b0807 }
+.site .at-jeu-icone{ grid-area:photo; align-self:end; justify-self:start; position:relative; z-index:1; width:48px; height:48px; margin:0 0 -18px 10px; border-radius:12px;
+  box-shadow:0 0 0 3px #1e1715,0 8px 16px -6px #000 }
+.site .at-jeu-txt{ grid-area:txt; display:grid; gap:3px; align-content:start; min-width:0; padding:16px 6px 0 }
+.site .at-jeu-nom{ font:800 17px/1.2 var(--f-display); letter-spacing:-.01em }
+.site .at-jeu .at-date{ font-size:13px; margin-top:4px }
+.site .at-jeu .at-accroche{ font-size:14px; line-height:1.42; margin-top:6px }
+.site .at-jeu .at-play{ grid-area:play; position:relative; z-index:1; justify-self:stretch; margin-inline:2px }
+.site .at-etire::after{ content:""; position:absolute; inset:0; border-radius:var(--r-card) }
+.site .at-court{ display:none }
+/* En ligne (pages des jeux, et partout sur tablette et téléphone) : icône, nom, genre, date, et Google Play à droite. */
+.site .at-jeux.court{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.site .at-jeux.court .at-jeu{ grid-template-columns:52px minmax(0,1fr) auto; grid-template-areas:"icone txt play"; grid-template-rows:auto; align-items:center; gap:12px; padding:12px 14px }
+.site .at-jeux.court .at-jeu-icone{ grid-area:icone; align-self:center; width:52px; height:52px; margin:0; border-radius:13px; box-shadow:0 0 0 1px #ffffff1a }
+.site .at-jeux.court .at-jeu-txt{ padding:0 }
+.site .at-jeux.court .at-play{ justify-self:end; margin:0 }
+
+/* ---------- À venir : une liste serrée rangée par étape, dans un seul cadre (M4) ----------
+   Ni trait vertical, ni cadre par étape, ni carte « Prochaine sortie » (choix de Lucas) : un intertitre par étape, puis ses lignes. */
+.site .at-atelier .s-sec-head{ align-items:end; margin-bottom:22px }
+.site .at-atelier .s-sec-head .at-tete{ margin:0 }
+.site .at-etapes{ list-style:none; margin:0; padding:2px 22px 12px; border-radius:var(--r-card); border:1px solid var(--line);
+  background:linear-gradient(#241a17d9,#181211e6); box-shadow:inset 0 1px 0 #ffffff12 }
+.site .at-etape-tete{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; padding:16px 6px 6px }
+.site .at-etape-titre{ display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; font:800 15px/1.25 var(--f-display); letter-spacing:.01em }
+.site .at-etape-note{ color:var(--muted); font-size:13.5px; line-height:1.35 }
+.site .at-etape-titre::before{ content:""; flex:none; width:9px; height:9px; border-radius:50%; background:var(--c); box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent) }
+.site .at-etape[data-etape="pause"] .at-etape-titre::before{ background:transparent; box-shadow:inset 0 0 0 2px var(--c) }
+.site .at-seuil{ font:600 13px/1.2 var(--f-ui2); color:var(--c) }
+.site .at-projets{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:30px }
+.site .at-projets > li{ border-top:1px solid #ffffff0f; min-width:0 }
+.site .at-projets > li:nth-child(-n+2){ border-top:0 }
+/* « À venir » : les lignes sur 3 colonnes à l'ordinateur. Le filet de chaque ligne monte d'un pixel (marge négative) et le cadre coupe celui
+   de la première rangée : ça marche pour 1, 2 ou 3 colonnes et quand un filtre cache des lignes, sans compter les enfants. */
+.site .at-etapes .at-projets{ grid-template-columns:repeat(3,minmax(0,1fr)); clip-path:inset(0 -16px -16px -16px) }
+.site .at-etapes .at-projets > li{ margin-top:-1px; border-top:1px solid #ffffff0f }
+.site .at-projet{ display:grid; grid-template-columns:48px minmax(0,1fr) 92px; align-items:center; gap:14px; min-height:72px; padding:10px 6px; border-radius:14px; transition:background-color .15s }
+.site a.at-projet:hover{ background:#ffffff0a }
+.site a.at-projet:focus-visible{ outline-offset:-3px }
+.site .at-projet-icone{ width:48px; height:48px; border-radius:12px; box-shadow:0 0 0 1px #ffffff1a }
+.site .at-projet-txt{ display:grid; gap:3px; min-width:0 }
+.site .at-projet-txt .at-nom{ font-size:16px }
+.site .at-projet-av{ display:grid; gap:7px; justify-items:end }
+.site .at-projet-av .s-jauge{ width:100%; height:6px }
+.site .at-projet-av .at-pc{ font-size:15px }
+.site .at-etape[data-etape="pause"] .s-jauge i{ background:#7d6d64; box-shadow:none }
+/* Filtres Jeux / Applications : les boutons radio du site, sans script ; une étape vide disparaît. */
+@supports selector(:has(a)){
+  .site .at-atelier:has(#f-jeu:checked) .at-projets > li[data-type="application"],
+  .site .at-atelier:has(#f-application:checked) .at-projets > li[data-type="jeu"]{ display:none }
+  .site .at-atelier:has(#f-jeu:checked) .at-etape:not(:has(li[data-type="jeu"])),
+  .site .at-atelier:has(#f-application:checked) .at-etape:not(:has(li[data-type="application"])){ display:none }
+}
+.site .at-atelier .at-note{ margin-top:14px }
+
+/* ---------- Journal et À propos ---------- */
+.site .at-bas{ display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:44px; align-items:start; padding-block:40px 70px }
+.site .at-frise{ list-style:none; margin:0; padding:0; display:grid }
+.site .at-frise > li{ display:grid; grid-template-columns:52px minmax(0,1fr); column-gap:16px }
+.site .at-frise-date{ display:grid; justify-items:end; align-content:start; padding-top:8px; line-height:1 }
+.site .at-frise-date b{ font:800 24px/1 var(--f-display); letter-spacing:-.02em }
+.site .at-frise-date span{ font:700 11.5px/1.3 var(--f-ui2); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-top:3px }
+.site .at-frise-txt{ position:relative; border-left:2px solid var(--line); padding:0 0 14px 20px; min-width:0 }
+.site .at-frise > li:last-child .at-frise-txt{ border-left-color:transparent; padding-bottom:0 }
+.site .at-frise-txt::before{ content:""; position:absolute; left:-8px; top:15px; width:14px; height:14px; border-radius:50%; background:var(--feu);
+  box-shadow:0 0 0 4px #17110f,0 0 12px #ff6a1f }
+.site .at-frise-txt.a-venir::before{ background:#17110f; box-shadow:0 0 0 4px #17110f,inset 0 0 0 2px var(--feu) }
+.site .at-frise-txt.a-venir{ border-left-style:dashed }
+.site .at-frise-jeu{ display:inline-flex; align-items:center; gap:10px; min-height:44px; font:800 16px/1.2 var(--f-display); letter-spacing:-.01em }
+.site a.at-frise-jeu:hover{ color:var(--feu) }
+.site .at-frise-jeu img{ width:28px; height:28px; border-radius:8px; box-shadow:0 0 0 1px #ffffff1a; flex:none }
+.site .at-frise-txt p{ color:var(--muted); font-size:15px; line-height:1.5; margin-top:-4px }
+.site .at-frise-txt .at-quand{ font:700 12px/1.2 var(--f-ui2); letter-spacing:.1em; text-transform:uppercase; color:var(--feu); padding-top:13px; margin-bottom:4px }
+.site .at-plus{ margin-top:16px; border:1px solid var(--line); border-radius:16px; background:#ffffff06 }
+.site .at-plus summary{ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:14px; row-gap:2px; min-height:56px; padding:10px 14px 10px 18px;
+  cursor:pointer; list-style:none; font:700 15.5px/1.25 var(--f-display); border-radius:16px }
+.site .at-plus summary::-webkit-details-marker{ display:none }
+.site .at-plus summary span{ grid-column:1; font:500 13.5px/1.3 var(--f-body); color:var(--muted) }
+.site .at-plus summary::after{ content:"+"; grid-column:2; grid-row:1 / span 2; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#ffffff12; font:700 20px/1 var(--f-display); color:var(--feu) }
+.site .at-plus[open] summary::after{ content:"–" }
+.site .at-plus summary:focus-visible{ outline:2px solid var(--accent); outline-offset:3px }
+.site .at-plus-in{ padding:0 18px 16px }
+.site .at-plus h3{ font:700 12px/1.2 var(--f-ui2); letter-spacing:.12em; text-transform:uppercase; color:var(--feu); margin:16px 0 6px }
+.site .at-plus ul{ list-style:none; margin:0; padding:0; display:grid; gap:9px }
+.site .at-plus li{ font-size:14.5px; line-height:1.45; color:var(--muted) }
+.site .at-plus li b{ color:var(--fg); font-weight:700 }
+.site .at-plus .at-lien{ margin-top:8px }
+
+/* ---------- Page d'un jeu sorti ---------- */
+.site .at-sortie{ display:flex; align-items:center; gap:10px; margin-top:12px; font:600 15px/1.35 var(--f-body); color:var(--fg) }
+.site .at-qdn{ margin-top:30px; padding:20px 22px 8px }
+.site .at-qdn-tete{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; margin-bottom:6px }
+.site .at-qdn-tete h2{ font:800 22px/1.2 var(--f-display); letter-spacing:-.01em }
+.site .at-qdn .at-frise > li{ grid-template-columns:74px minmax(0,1fr) }
+.site .at-qdn .at-frise-date b{ font-size:15px; text-transform:none }
+.site .at-qdn .at-frise-txt{ padding-bottom:14px }
+.site .at-qdn .at-frise-txt p{ padding-top:9px; margin-top:0; color:var(--fg); font-size:15px }
+.site .at-qdn .at-frise-txt.a-venir p{ color:var(--muted) }
+.site .at-cta-bas{ margin-top:26px; display:flex; flex-wrap:wrap; gap:12px }
+.site .s-prose a.at-play{ color:var(--accent-fg); text-decoration:none }
+/* Lot 13 : un bouton dans le texte d'une page (Google Play de l'avancement) garde son texte foncé, pas l'orange des liens du texte (sinon il disparaît sur son fond). */
+.site .s-prose a.s-btn{ color:var(--accent-fg); text-decoration:none }
+.site .at-suite{ display:grid; gap:14px; padding-bottom:10px }
+.site .at-suite h2{ font:800 24px/1.2 var(--f-display); letter-spacing:-.01em; margin-top:22px }
+.site .at-suite .at-tete-note{ margin-top:-6px }
+.site .at-suite .at-projets-carte{ padding:8px 16px }
+.site .at-suite .at-projets{ grid-template-columns:repeat(3,minmax(0,1fr)) }
+.site .at-suite .at-projets > li:nth-child(-n+3){ border-top:0 }
+.site .at-suite .at-projets.quatre{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+
+/* ---------- Fiche d'atelier (projet pas encore sorti) ---------- */
+.site .at-cta-etat{ gap:10px 18px }
+.site .at-pas-encore{ color:var(--muted); font-size:15px }
+.site .at-fiche-corps{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; margin-top:34px; align-items:start }
+.site .s-avancement.at-fiche{ display:block; margin:0; padding:22px 24px }
+.site .at-fiche .s-av-titre{ display:block; font-size:20px; margin-bottom:6px }
+.site .at-fiche .s-av-chiffre{ display:block; margin-top:14px; font-size:15px }
+.site .at-explique{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:15px; line-height:1.5 }
+.site .at-explique b{ color:var(--fg) }
+.site .at-attente{ display:grid; gap:12px }
+.site .at-attente h2{ font:800 22px/1.2 var(--f-display); letter-spacing:-.01em }
+.site .at-attente .at-jeux.court{ grid-template-columns:minmax(0,1fr); gap:10px }
+
+/* ---------- Tablette ---------- */
+@container vp (max-width:960px){
+  .site .at-jeux{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+  .site .at-jeu{ grid-template-columns:52px minmax(0,1fr) auto; grid-template-areas:"icone txt play"; grid-template-rows:auto; align-items:center; gap:12px; padding:12px 14px }
+  .site .at-jeu-photo{ display:none }
+  .site .at-jeu-icone{ grid-area:icone; align-self:center; width:52px; height:52px; margin:0; border-radius:13px; box-shadow:0 0 0 1px #ffffff1a }
+  .site .at-jeu-txt{ padding:0 }
+  .site .at-jeu .at-accroche{ display:none }
+  .site .at-jeu .at-play{ justify-self:end; margin:0 }
+  .site .at-etapes .at-projets{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .site .at-bas{ grid-template-columns:minmax(0,1fr) }
+  .site .at-suite .at-projets,.site .at-suite .at-projets.quatre{ grid-template-columns:minmax(0,1fr) }
+  .site .at-suite .at-projets > li:nth-child(-n+3){ border-top:1px solid #ffffff0f }
+  .site .at-suite .at-projets > li:first-child{ border-top:0 }
+  .site .at-fiche-corps{ grid-template-columns:minmax(0,1fr) }
+}
+
+/* ---------- Téléphone ---------- */
+@container vp (max-width:640px){
+  .site .s-head-in{ padding-block:6px 0; row-gap:0 }
+  .site .s-nav{ gap:0 18px; margin-left:-2px }
+  .site .at-mois{ margin-bottom:18px }
+  .site .at-mois-titre{ font-size:14.5px }
+  .site .at-mois-piste{ --ic:32px }
+  .site .at-carte{ padding:16px }
+  .site .at-section > .s-wrap{ padding-block:34px 18px }
+  .site .at-tete-note{ font-size:15px }
+  .site .at-mois-bornes{ display:none }
+  .site .at-jeux,.site .at-jeux.court{ grid-template-columns:minmax(0,1fr); gap:10px }
+  .site .at-jeu,.site .at-jeux.court .at-jeu{ grid-template-columns:48px minmax(0,1fr) auto; padding:10px 12px; gap:12px }
+  .site .at-jeu-icone,.site .at-jeux.court .at-jeu-icone{ width:48px; height:48px; border-radius:12px }
+  .site .at-jeu .at-play{ padding:0 14px; font-size:14.5px }
+  .site .at-jeu .at-play svg{ display:none }
+  .site .at-jeu-nom{ font-size:16px }
+  .site .at-jeu .at-date{ font-size:12.5px; margin-top:2px }
+  .site .at-long{ display:none }
+  .site .at-court{ display:inline }
+  .site .at-etapes{ padding:0 12px 8px }
+  .site .at-etape-tete{ padding:14px 2px 4px; row-gap:1px }
+  .site .at-etape-titre{ font-size:14.5px }
+  .site .at-etape-note{ font-size:13px }
+  .site .at-projets{ margin-top:6px }
+  .site .at-etapes .at-projets{ grid-template-columns:minmax(0,1fr); margin-top:0 }
+  .site .at-projet{ grid-template-columns:44px minmax(0,1fr) 70px; gap:12px; min-height:60px; padding:7px 2px }
+  .site .at-projet-icone{ width:44px; height:44px; border-radius:11px }
+  .site .at-projet-txt .at-nom{ font-size:15.5px }
+  .site .at-bas{ padding-block:34px 50px; gap:30px }
+  .site .at-frise > li{ grid-template-columns:40px minmax(0,1fr); column-gap:12px }
+  .site .at-frise-date b{ font-size:20px }
+  .site .at-frise-txt{ padding-left:16px }
+  .site .at-frise-txt p{ font-size:14.5px }
+  .site .at-qdn{ padding:16px 16px 6px }
+  .site .at-qdn .at-frise > li{ grid-template-columns:62px minmax(0,1fr) }
+  .site .at-qdn .at-frise-date b{ font-size:14px }
+  .site .at-suite h2{ font-size:21px }
+  .site .s-avancement.at-fiche{ padding:18px 16px }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .site .at-jeu,.site .at-mois-piste img,.site .at-projet{ transition:none }
+  /* Lot 11 : les transitions de survol que « moins de mouvement » laissait (menu, bloc d'avancement, boutons de la visionneuse, barre des voisins). */
+  .site .s-nav a,.site .s-lang a,.site .s-avancement,.site .s-jouer,.site .pr-nav button,.site .p-voisin{ transition:none }
+  .site .at-jeu:hover,.site .at-mois-piste a:hover img,.site .at-mois-piste a:focus-visible img{ transform:none }
+}
+
+/* ==================== Maquette réunie : le présentoir (M2, venu de « presentoir ») ====================
+   Le haut de l'accueil : le téléphone à feuilleter, la carte du jeu choisi avec Google Play, l'étagère des jeux sortis.
+   Classes « pr- ». Le choix du jeu marche sans script (boutons radio). Pas de carte « Prochaine sortie » (choix de Lucas). */
+.site .pr-vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+
+/* ---- Haut de l'accueil : le titre à gauche, le présentoir à droite */
+.site .pr-hero .s-wrap{ grid-template-columns:minmax(0,1fr) minmax(0,1.04fr); gap:44px; padding-block:22px 60px }
+.site .pr-hero .s-lead{ max-width:25em }
+.site .pr-hero .s-chiffres{ margin-top:22px }
+.site .pr-hero .s-chiffres a{ display:inline-block; padding-block:12px; margin-block:-12px; color:inherit; text-decoration:none }
+.site .pr-hero .s-chiffres a:hover{ text-decoration:underline; text-decoration-color:var(--feu); text-underline-offset:4px }
+.site .pr-hero .s-cta{ margin-top:22px }
+
+/* ---- Le présentoir */
+.site .pr{ position:relative; display:grid; grid-template-columns:minmax(0,262px) minmax(0,1fr); grid-template-areas:"tel cartes" "etagere etagere";
+  gap:24px 30px; align-items:center; min-width:0 }
+.site .pr-radio{ position:absolute; left:50%; bottom:40px; width:1px; height:1px; margin:0; opacity:0; pointer-events:none }
+.site .pr-tel{ grid-area:tel; min-width:0 }
+.site .pr-cadre{ position:relative; display:block; padding:9% 4% 7%; border-radius:15%/8%; background:linear-gradient(160deg,#3b2e29,#1a1311 55%,#0d0908);
+  box-shadow:inset 0 0 0 1.5px #5c4b44,inset 0 -2px 0 #120c0a,0 0 0 1px #ffffff1a,0 30px 60px -20px #000,0 0 70px -10px #ff6a1f99 }
+.site .pr-cadre::before{ content:""; position:absolute; top:3.6%; left:50%; width:5%; aspect-ratio:1; translate:-50% 0; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#4a5560,#0b0807 70%) }
+.site .pr-cadre::after{ content:""; position:absolute; right:-3px; top:20%; width:3px; height:10%; border-radius:0 3px 3px 0; background:#3b2e29 }
+.site .pr-ecrans{ position:relative; aspect-ratio:9/16; border-radius:9%/5%; overflow:hidden; background:#0b0807 }
+/* L'écran : une bande de captures qui glisse au doigt et s'aimante (sans script). */
+.site .pr-defile{ position:absolute; inset:0; display:flex; gap:0; margin:0; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain; scrollbar-width:none; border-radius:inherit; touch-action:pan-x pan-y }
+.site .pr-defile::-webkit-scrollbar{ display:none }
+.site .pr-defile > a{ flex:0 0 100%; height:100%; aspect-ratio:auto; scroll-snap-align:start; scroll-snap-stop:always; border-radius:0; box-shadow:none;
+  background:#0b0807; cursor:zoom-in; transform:none !important }
+.site .pr-defile > a:focus-visible{ outline:3px solid var(--accent); outline-offset:-3px; border-radius:0 }
+.site .pr-defile img{ object-fit:cover }
+.site .pr-multi .pr-defile{ display:none }
+
+/* Sous le téléphone : flèches et compteur « 2 / 7 » (le script les montre ; sans lui, « 7 captures »). */
+.site .pr-nav{ display:flex; align-items:center; justify-content:center; gap:6px; margin-top:16px; min-height:44px }
+.site .pr-nav button{ display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; cursor:pointer; color:var(--fg);
+  background:linear-gradient(#3b2e29,#241b18); box-shadow:inset 0 1.5px 0 #5c4b44,inset 0 -2px 0 #120c0a; transition:filter .15s,opacity .15s }
+.site .pr-nav button[hidden]{ display:none }
+.site .pr-nav svg{ width:20px; height:20px }
+.site .pr-nav button:hover:not(:disabled){ filter:brightness(1.3) }
+.site .pr-nav button:disabled{ opacity:.3; cursor:default }
+.site .pr-nav button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px }
+.site .pr-compte{ min-width:5.2em; text-align:center; font:600 14px/1 var(--f-body); color:var(--muted); font-variant-numeric:tabular-nums }
+
+/* La carte du jeu choisi : les cinq cartes occupent la même case (la plus haute donne la taille : rien ne saute au changement). */
+.site .pr-cartes{ grid-area:cartes; display:grid; min-width:0 }
+.site .pr-carte{ grid-area:1/1; display:flex; flex-direction:column; align-items:flex-start; gap:12px; min-width:0; padding:24px 24px 16px;
+  border-radius:22px; border:1px solid var(--line); background:linear-gradient(#2a1f1bf5,#181211fa);
+  box-shadow:inset 0 1px 0 #ffffff12,0 18px 30px -14px #000,0 0 34px -14px #ff6a1f }
+.site .pr-multi .pr-carte{ visibility:hidden; opacity:0 }
+.site .pr-carte-sur{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font:700 12px/1.2 var(--f-ui2); letter-spacing:.12em; text-transform:uppercase }
+.site .pr-carte-sur .s-genre{ font:inherit; letter-spacing:inherit }
+.site .pr-nouveau{ color:#ffb27a; font-size:10.5px; letter-spacing:.1em; text-wrap:balance }
+.site .pr-carte-sur .s-genre{ flex-basis:100% }
+.site .pr-bloc{ display:inline-block }
+.site .pr-date{ font-size:10.5px; letter-spacing:.1em; color:var(--muted) }
+.site .pr-carte-nom{ font:800 30px/1.06 var(--f-display); letter-spacing:-.02em; text-wrap:pretty }
+.site .pr-carte-accroche{ color:var(--muted); font-size:16.5px; line-height:1.45 }
+.site .pr-play{ gap:10px; margin-top:6px; justify-content:center }
+.site .pr-play svg{ width:18px; height:18px; flex:none; margin-left:-2px }
+/* Posé sur la photo-halo de la carte : un léger voile sombre sous le texte (rapport 4,5 mesuré par r11), le texte reste où il était. */
+.site .pr-plus{ display:inline-flex; align-items:center; min-height:44px; color:var(--feu); font-weight:700; font-size:15.5px;
+  padding:0 20px; margin-left:-20px; background:radial-gradient(closest-side,#0a050290 82%,#0a050200) }
+.site .pr-plus:hover{ text-decoration:underline; text-underline-offset:4px }
+
+/* L'étagère : les icônes des jeux sortis, comme sur un présentoir de magasin. */
+.site .pr-etagere{ grid-area:etagere; min-width:0 }
+.site .pr-etagere-titre{ margin:0 0 10px 6px; font:700 12px/1.2 var(--f-ui2); letter-spacing:.14em; text-transform:uppercase; color:var(--muted) }
+.site .pr-choix-liste{ display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin:0; padding:8px; list-style:none;
+  border-radius:24px; border:1px solid var(--line); background:linear-gradient(#241a17e0,#181211eb); box-shadow:inset 0 1px 0 #ffffff12,0 22px 30px -26px #ff6a1f }
+.site .pr-choix-liste > li{ display:flex; min-width:0 }
+.site .pr-choix{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; gap:9px; min-width:0; padding:10px 4px 8px; border-radius:18px;
+  cursor:pointer; text-align:center; color:var(--muted); -webkit-tap-highlight-color:transparent; transition:background-color .15s,color .15s }
+.site .pr-choix img{ width:60px; height:60px; flex:none; border-radius:15px; box-shadow:0 0 0 1px #ffffff1a,0 10px 18px -10px #000; transition:transform .18s,box-shadow .18s }
+.site .pr-choix-nom{ font:600 12.5px/1.22 var(--f-body); overflow-wrap:break-word; max-width:100% }
+.site .pr-choix:hover{ color:var(--fg); background:#ffffff0a }
+.site .pr-choix:hover img{ transform:translateY(-2px) }
+.site .pr-choix[aria-current]{ cursor:default }
+/* Le jeu choisi : anneau orange et petite flèche vers le téléphone. */
+.site .pr-choix[aria-current],.site .pr-radio:nth-of-type(1):checked ~ .pr-etagere .pr-choix:nth-child(1),.site .pr-radio:nth-of-type(2):checked ~ .pr-etagere .pr-choix:nth-child(2),.site .pr-radio:nth-of-type(3):checked ~ .pr-etagere .pr-choix:nth-child(3),.site .pr-radio:nth-of-type(4):checked ~ .pr-etagere .pr-choix:nth-child(4),.site .pr-radio:nth-of-type(5):checked ~ .pr-etagere .pr-choix:nth-child(5){ color:var(--fg); background:#ff7a2b1c }
+.site .pr-choix[aria-current] img,.site .pr-radio:nth-of-type(1):checked ~ .pr-etagere .pr-choix:nth-child(1) img,.site .pr-radio:nth-of-type(2):checked ~ .pr-etagere .pr-choix:nth-child(2) img,.site .pr-radio:nth-of-type(3):checked ~ .pr-etagere .pr-choix:nth-child(3) img,.site .pr-radio:nth-of-type(4):checked ~ .pr-etagere .pr-choix:nth-child(4) img,.site .pr-radio:nth-of-type(5):checked ~ .pr-etagere .pr-choix:nth-child(5) img{ box-shadow:0 0 0 2px #1c1513,0 0 0 4px var(--feu),0 0 28px -4px #ff6a1f }
+.site .pr-radio:nth-of-type(1):focus-visible ~ .pr-etagere .pr-choix:nth-child(1),.site .pr-radio:nth-of-type(2):focus-visible ~ .pr-etagere .pr-choix:nth-child(2),.site .pr-radio:nth-of-type(3):focus-visible ~ .pr-etagere .pr-choix:nth-child(3),.site .pr-radio:nth-of-type(4):focus-visible ~ .pr-etagere .pr-choix:nth-child(4),.site .pr-radio:nth-of-type(5):focus-visible ~ .pr-etagere .pr-choix:nth-child(5){ outline:2px solid var(--accent); outline-offset:2px }
+.site .pr-radio:nth-of-type(1):checked ~ .pr-tel .pr-defile:nth-child(1),.site .pr-radio:nth-of-type(2):checked ~ .pr-tel .pr-defile:nth-child(2),.site .pr-radio:nth-of-type(3):checked ~ .pr-tel .pr-defile:nth-child(3),.site .pr-radio:nth-of-type(4):checked ~ .pr-tel .pr-defile:nth-child(4),.site .pr-radio:nth-of-type(5):checked ~ .pr-tel .pr-defile:nth-child(5){ display:flex }
+.site .pr-radio:nth-of-type(1):checked ~ .pr-cartes .pr-carte:nth-child(1),.site .pr-radio:nth-of-type(2):checked ~ .pr-cartes .pr-carte:nth-child(2),.site .pr-radio:nth-of-type(3):checked ~ .pr-cartes .pr-carte:nth-child(3),.site .pr-radio:nth-of-type(4):checked ~ .pr-cartes .pr-carte:nth-child(4),.site .pr-radio:nth-of-type(5):checked ~ .pr-cartes .pr-carte:nth-child(5){ visibility:visible; opacity:1; translate:none; transition-delay:0s }
+
+
+/* ---- Mouvement : court, au choix du visiteur ; rien quand il demande moins de mouvement. */
+@media (prefers-reduced-motion:no-preference){
+  .site .pr-multi .pr-defile{ transition:opacity .25s ease }
+  @starting-style{ .site .pr-multi .pr-defile{ opacity:0 } }
+  .site .pr-multi .pr-carte{ translate:0 8px; transition:opacity .22s ease,translate .22s ease,visibility 0s .22s }
+}
+@media (prefers-reduced-motion:reduce){
+  .site .pr *{ transition:none !important }
+}
+
+/* ---- Tablette */
+@container vp (max-width:960px){
+  .site .pr-hero .s-wrap{ grid-template-columns:minmax(0,1fr) }
+  .site .pr{ max-width:600px }
+}
+
+/* ---- Téléphone : le titre, puis tout de suite le présentoir (téléphone, carte et Google Play, étagère dans le premier écran). */
+@container vp (max-width:640px){
+  .site .pr-hero .s-wrap{ display:flex; flex-direction:column; align-items:stretch; gap:0; padding-block:4px 34px }
+  .site .pr-hero .s-hero-txt{ display:contents }
+  .site .pr-hero .s-kicker{ order:1; font-size:11.5px }
+  .site .pr-hero .s-title{ order:2; margin-top:10px }
+  .site .pr-hero .pr{ order:3; margin-top:22px }
+  .site .pr-hero .s-lead{ order:4; margin-top:34px; font-size:16.5px }
+  .site .pr-hero .s-chiffres{ order:5; margin-top:12px }
+  /* Replié sur deux lignes (anglais à 360), les zones de toucher de 44 px se recouvrent : un interligne plus large et 10 px de marge au lieu de 12 gardent le centre de chaque lien libre (45 px de haut). */
+  .site .pr-hero .s-chiffres{ line-height:1.75 }
+  .site .pr-hero .s-chiffres a{ padding-block:10px; margin-block:-10px }
+  .site .pr{ grid-template-columns:minmax(0,1fr) minmax(0,.94fr); gap:18px 16px; align-items:start }
+  .site .pr-nav{ margin-top:10px; gap:2px }
+  .site .pr-compte{ min-width:3.7em; font-size:13px }
+  .site .pr-cartes{ align-self:center }
+  .site .pr-carte{ padding:0; border:0; border-radius:0; background:none; box-shadow:none; gap:9px }
+  .site .pr-carte-sur{ font-size:10.5px; letter-spacing:.09em; gap:6px }
+  .site .pr-nouveau{ font-size:9.5px }
+  .site .pr-date{ font-size:9.5px }
+  .site .pr-carte-nom{ font-size:21px; line-height:1.08 }
+  .site .pr-carte-accroche{ font-size:14px; line-height:1.42 }
+  .site .pr-play{ align-self:stretch; padding:15px 10px; font-size:15.5px; margin-top:4px }
+  .site .pr-plus{ font-size:14.5px; margin-top:-6px }
+  .site .pr-etagere-titre{ margin:0 0 8px 4px; font-size:11px }
+  .site .pr-choix-liste{ gap:0; padding:5px; border-radius:22px }
+  .site .pr-glisse .pr-choix-liste{ scroll-padding-inline:5px }
+  .site .pr-choix{ gap:6px; padding:8px 1px 7px; border-radius:17px }
+  .site .pr-choix img{ width:50px; height:50px; border-radius:13px }
+}
+@container vp (max-width:370px){
+  .site .pr{ grid-template-columns:minmax(0,1fr) minmax(0,.96fr); column-gap:12px }
+  .site .pr-carte-nom{ font-size:19px }
+  .site .pr-carte-accroche{ font-size:13.5px }
+  .site .pr-play{ font-size:14.5px; padding-inline:8px; gap:7px }
+  .site .pr-choix img{ width:46px; height:46px }
+}
+
+
+/* ==================== Maquette réunie : le bas de l'accueil et le pied (M5, venu de « rangement ») ====================
+   `#orwen` : le journal (le mois en tête, la frise, « Tout le journal ») et l'à propos côte à côte (1,35 / 1) à l'ordinateur.
+   Le pied avec ses liens, sur les trois pages. Classes « r- ». */
+.site .r-apropos .s-apropos-in{ grid-template-columns:minmax(0,1fr); gap:20px; padding:26px 28px; align-items:start }
+.site .r-apropos .s-paras p{ margin-top:10px }
+.site .r-contact{ display:grid; gap:14px; justify-items:start; padding-top:20px; border-top:1px solid var(--line) }
+.site .r-apropos .r-contact p{ margin:0 }
+.site .r-apropos .r-contact .s-btn{ margin:0 }
+
+/* Pied de page : liens utiles, cibles de 44 px */
+.site .r-foot .s-foot-bas{ align-items:center; margin-top:clamp(26px,3.4cqi,44px); padding-top:8px; gap:0 28px }
+.site .r-foot-liens{ display:flex; flex-wrap:wrap; gap:0 24px }
+.site .r-foot-liens a{ display:inline-flex; align-items:center; min-height:44px; min-width:44px; color:var(--muted); font-weight:500 }
+.site .r-foot-liens a:hover{ color:var(--fg) }
+.site .r-foot-liens .r-foot-mail{ display:none }
+/* Pages d'un jeu et d'un projet : le grand nom du bas, moins haut. */
+.site:has(.s-game) .r-foot .s-foot-nom,.site.p-avec-barre .r-foot .s-foot-nom{ font-size:clamp(60px,9cqi,120px) }
+
+@container vp (max-width:960px){
+  .site .r-apropos .s-apropos-in{ grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr); gap:40px; padding:28px 34px; align-items:center }
+  .site .r-contact{ padding-top:0; border-top:0 }
+}
+@container vp (max-width:640px){
+  .site .r-apropos .s-apropos-in{ grid-template-columns:minmax(0,1fr); padding:22px 20px; gap:18px; align-items:start }
+  .site .r-contact{ padding-top:16px; border-top:1px solid var(--line) }
+  .site .r-foot .s-wrap{ padding-block:34px 16px }
+  .site .r-foot .s-foot-nom{ font-size:66px }
+  .site .r-foot .s-foot-contact{ display:none }
+  .site .r-foot .s-foot-bas{ flex-direction:column; align-items:stretch; margin-top:18px; padding-top:4px }
+  .site .r-foot-liens{ gap:0 18px }
+  .site .r-foot-liens .r-foot-mail{ display:inline-flex; color:var(--feu) }
+  .site .r-foot .s-copy{ order:2; margin:10px 0 0; font-size:13px }
+}
+
+/* ==================== Maquette réunie : la page d'un jeu, la tête et le téléphone (M6, venue de « presentoir ») ====================
+   Haut de page (petite icône, genre, nom, date de sortie, accroche, Google Play seul, politique en lien souligné de 44 px),
+   puis le téléphone à feuilleter du présentoir, puis les points et « Le jeu ». La grille d'ordinateur (texte à gauche,
+   téléphone qui reste en vue à droite) est laissée à M8 : en attendant, le téléphone est centré sous le texte. */
+.site .pr-jeu .s-wrap{ padding-block:30px 20px }
+.site .pr-seul{ display:block }
+.site .pr-jeu .s-game-top{ grid-template-columns:116px minmax(0,1fr); gap:4px 28px; align-items:center }
+.site .pr-jeu .s-game-top > div:not(.s-cover){ display:contents }
+.site .pr-jeu .s-game-top .s-cover{ grid-row:1 / span 2; width:auto }
+.site .pr-jeu .s-game-top .s-kicker{ grid-column:2; align-self:end }
+.site .pr-jeu .s-game-top .s-title{ grid-column:2; align-self:start; margin-top:6px }
+.site .pr-jeu .s-game-top .s-lead,.site .pr-jeu .s-game-top .s-cta{ grid-column:1 / -1 }
+.site .pr-jeu .s-game-top .s-lead{ margin-top:22px }
+.site .pr-jeu .s-cta .s-btn.alt{ background:none; box-shadow:none; padding:14px 6px; min-height:44px; color:var(--muted); font:500 15px/1 var(--f-body);
+  text-decoration:underline; text-underline-offset:4px; text-decoration-color:#b9aaa066 }
+.site .pr-jeu .s-cta .s-btn.alt:hover{ color:var(--fg); transform:none }
+.site .pr-jeu .s-prose{ padding-block:0 }
+.site .pr-jeu .s-prose .pr-points{ list-style:none; padding:0; margin-top:34px; gap:12px }
+.site .pr-points li{ position:relative; padding-left:28px }
+.site .pr-points li::before{ content:""; position:absolute; left:2px; top:.5em; width:10px; height:10px; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#ffd98a,#ff7a2b 55%,#b3300c); box-shadow:0 0 10px #ff7a2bcc }
+
+.site .pr-jeu .s-game-top .at-sortie{ grid-column:1 / -1; margin-top:14px }
+.site .pr-jeu-tel{ width:min(100%,290px); margin:34px auto 0 }
+.site .pr-jeu-tel[hidden]{ display:none }
+.site .pr-jeu .at-cta-bas{ margin-top:30px }
+@container vp (max-width:640px){
+  .site .pr-jeu-grille{ display:flex; flex-direction:column; align-items:stretch; gap:0 }
+  .site .pr-jeu-texte{ display:contents }
+  .site .pr-jeu .s-game-top{ order:1; grid-template-columns:78px minmax(0,1fr); gap:2px 16px }
+  .site .pr-jeu .s-game-top .s-cover{ width:auto; border-radius:20px }
+  .site .pr-jeu .s-game-top .s-title{ font-size:31px; margin-top:4px }
+  .site .pr-jeu .s-game-top .s-lead{ margin-top:16px }
+  .site .pr-jeu .s-cta{ margin-top:18px; gap:4px 14px }
+  .site .pr-jeu-tel{ order:2; position:static; width:min(72%,290px); margin:30px auto 0; padding:0 }
+  .site .pr-jeu .s-prose{ order:3 }
+  .site .pr-jeu .s-game-top .at-sortie{ margin-top:6px; font-size:14.5px }
+}
+
+/* ==================== Maquette réunie : la navigation (M1, venue de « pouce ») ====================
+   En-tête fixe et compact sur ordinateur ; au téléphone, seulement le nom et la langue, et la barre du bas (accueil, Dino Photo). */
+.site .p-head{ position:sticky; top:0; z-index:30; background:#110d0cd6; -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  backdrop-filter:blur(14px) saturate(1.2); border-bottom:1px solid #ff7a2b29 }
+.site .p-head .s-head-in{ padding-block:0; min-height:64px; gap:24px }
+.site .p-head .p-nav{ align-self:stretch; gap:4px; font-size:15.5px }
+.site .p-nav a{ position:relative; display:flex; align-items:center; padding-inline:14px }
+.site .p-nav a[aria-current]{ color:var(--fg) }
+.site .p-nav a[aria-current]::after{ content:""; position:absolute; left:14px; right:14px; bottom:-1px; height:2px; border-radius:2px;
+  background:var(--feu); box-shadow:0 0 10px #ff6a1f }
+.site .p-lang{ gap:0; font-size:14px }
+.site .p-lang a,.site .p-lang b{ display:inline-flex; align-items:center; justify-content:center; min-width:40px; min-height:44px }
+/* La barre du bas : seulement au téléphone. */
+.site .p-barre{ display:none }
+@container vp (max-width:640px){
+  .site.p-avec-barre{ padding-bottom:calc(66px + env(safe-area-inset-bottom)) }
+  .site .p-head{ position:static; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; border-bottom:0 }
+  .site .p-head .s-head-in{ flex-wrap:nowrap; min-height:60px }
+  .site .p-head .p-nav{ display:none }
+  .site.p-pouce #jeux,.site.p-pouce #a-venir,.site.p-pouce #journal,.site.p-pouce #a-propos,.site.p-pouce #orwen{ scroll-margin-top:8px }
+  /* La barre du bas : trois cibles larges, celle où l'on est allumée comme une braise. */
+  .site .p-barre{ position:fixed; left:0; right:0; bottom:0; z-index:40; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    padding:0 10px env(safe-area-inset-bottom); background:linear-gradient(#1f1714f0,#110d0cfa);
+    -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2);
+    border-top:1px solid #ff7a2b38; box-shadow:0 -20px 34px -24px #000 }
+  .site .p-barre a{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-height:64px;
+    color:var(--muted); font:600 12.5px/1 var(--f-ui2); -webkit-tap-highlight-color:transparent }
+  .site .p-barre a svg{ width:24px; height:24px }
+  .site .p-barre a[aria-current]{ color:var(--fg) }
+  .site .p-barre a[aria-current] svg{ color:var(--feu); filter:drop-shadow(0 0 6px #ff6a1f99) }
+  .site .p-barre a[aria-current]::before{ content:""; position:absolute; top:-1px; left:32%; right:32%; height:2px; border-radius:0 0 2px 2px;
+    background:var(--feu); box-shadow:0 0 12px #ff6a1f }
+  .site .p-barre a:active{ transform:scale(.94) }
+  .site .p-barre a:focus-visible{ outline-offset:-4px; border-radius:14px }
+  .site .p-braise{ display:grid; place-items:center; width:24px; height:24px }
+  .site .p-braise::before{ content:""; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#ffd98a,#ff7a2b 55%,#b3300c); opacity:.6 }
+  .site .p-barre a[aria-current] .p-braise::before{ opacity:1; box-shadow:0 0 14px #ff7a2bcc }
+}
+/* La visionneuse ouverte couvre l'écran : la barre se cache derrière elle. Le mode édition n'a ni barre ni place pour elle. */
+html:has(.s-visionneuse[open]) .site .p-barre{ visibility:hidden }
+html:has(.p-avec-barre){ scroll-padding-bottom:84px }
+@media (min-width:641px){ html:has(.p-pouce){ scroll-padding-top:76px } }
+@media (prefers-reduced-motion:reduce){ .site .p-barre a:active{ transform:none } }
+
+/* ==================== Maquette réunie : la page d'un jeu, le bas et la barre précédent / suivant (M7, venue de « pouce » et « atelier ») ====================
+   Au téléphone : « Quoi de neuf », la suite et le retour ont les rangs 6, 7 et 8 dans la colonne de la page (`.pr-jeu-texte` est en `display:contents`).
+   La barre « précédent · Google Play · suivant » est dans `.pr-jeu-tel` (jamais dans `.vp`), fixe au bas de l'écran. À 641 px et plus : cachée en attendant M8. */
+.site .p-voisins{ display:none }
+@container vp (max-width:640px){
+  .site .pr-jeu .at-qdn{ order:6; margin-top:34px }
+  .site .pr-jeu .at-suite{ order:7; margin-top:12px }
+  .site .pr-jeu .s-retour{ order:8; align-self:flex-start; margin-top:10px }
+  .site .p-voisins{ position:fixed; left:0; right:0; bottom:0; z-index:40; margin:0;
+    display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px; min-height:64px;
+    padding:7px 10px calc(7px + env(safe-area-inset-bottom)); background:linear-gradient(#1f1714f0,#110d0cfa);
+    -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2);
+    border-top:1px solid #ff7a2b38; box-shadow:0 -20px 34px -24px #000 }
+  .site .p-voisins-play{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 20px; font-size:15.5px }
+  .site .p-voisin{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:50px; padding:2px 4px; text-align:center;
+    color:var(--muted); -webkit-tap-highlight-color:transparent }
+  .site .p-voisin img{ width:28px; height:28px; flex:none; border-radius:8px; box-shadow:0 0 0 1px #ffffff1a }
+  .site .p-voisin-txt{ display:grid; justify-items:center; gap:3px; min-width:0 }
+  .site .p-voisin-sens{ display:flex; align-items:center; justify-content:center; gap:3px; font:600 10.5px/1.2 var(--f-ui2); letter-spacing:.04em; color:var(--muted) }
+  .site .p-voisin-sens svg{ width:12px; height:12px; flex:none }
+  .site .p-voisin-nom{ display:none }
+  .site .p-voisin:active{ transform:scale(.94) }
+  .site .p-voisin:focus-visible{ outline-offset:-4px; border-radius:14px }
+}
+/* La visionneuse ouverte couvre la barre ; le mode édition n'a ni barre ni place pour elle (la place vient de `p-avec-barre`, déjà réglée plus haut). */
+html:has(.s-visionneuse[open]) .site .p-voisins{ visibility:hidden }
+@media (prefers-reduced-motion:reduce){ .site .p-voisin:active{ transform:none } }
+
+/* ==================== Maquette réunie : la page d'un jeu sur ordinateur, la grille et la colonne qui reste en vue (M8, venue du « presentoir » et du « pouce ») ====================
+   À 961 px et plus (largeur de `.vp`) : le texte à gauche, une colonne de 270 px à droite qui reste en vue sous l'en-tête de 65 px (`sticky`, `top:89px`) :
+   téléphone, compteur, puis la barre « Google Play · précédent · suivant » devenue un simple bloc (ni fixe, ni place réservée). Elle s'arrête avec la grille, donc avant le pied.
+   `overflow:clip` de `.site` (ligne 11) laisse marcher `sticky`. De 641 à 960 px : une seule colonne, comme au téléphone mais sans barre fixe ; la barre est un bloc sous le téléphone. */
+@container vp (min-width:641px){
+  .site .pr-jeu .p-voisins{ display:grid; grid-template-columns:minmax(0,1fr); gap:6px; margin:16px 0 0; padding-top:16px; border-top:1px solid var(--line) }
+  .site .pr-jeu .p-voisins-play{ order:-1; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 20px; font-size:15.5px; margin-bottom:8px }
+  .site .pr-jeu .p-voisin{ display:flex; align-items:center; gap:10px; min-height:52px; padding:6px 8px; border-radius:14px; transition:background-color .15s }
+  .site .pr-jeu .p-voisin:hover{ background:#ffffff0d }
+  .site .pr-jeu .p-voisin img{ width:36px; height:36px; flex:none; border-radius:10px; box-shadow:0 0 0 1px #ffffff1a }
+  .site .pr-jeu .p-voisin-txt{ display:grid; gap:3px; min-width:0 }
+  .site .pr-jeu .p-voisin-sens{ display:flex; align-items:center; gap:3px; font:600 11px/1.2 var(--f-ui2); letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
+  .site .pr-jeu .p-voisin-sens svg{ width:12px; height:12px; flex:none }
+  .site .pr-jeu .p-voisin-nom{ font:700 14px/1.2 var(--f-display); color:var(--fg) }
+}
+@container vp (min-width:641px) and (max-width:960px){
+  .site .pr-jeu-grille{ display:flex; flex-direction:column; align-items:stretch; gap:0 }
+  .site .pr-jeu-texte{ display:contents }
+  .site .pr-jeu .s-game-top{ order:1 }
+  .site .pr-jeu-tel{ order:2; margin:34px auto 0 }
+  .site .pr-jeu .s-prose{ order:3 }
+  .site .pr-jeu .at-qdn{ order:6 }
+  .site .pr-jeu .at-suite{ order:7 }
+  .site .pr-jeu .s-retour{ order:8; align-self:flex-start }
+}
+@container vp (min-width:961px){
+  .site .pr-jeu-grille{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,270px); gap:64px; align-items:start }
+  .site .pr-jeu-tel{ position:sticky; top:89px; width:auto; margin:0 }
+}
+/* La suite, dans la colonne de gauche (730 px au mieux) : « À venir » en une colonne de lignes (trois colonnes écrasaient les noms et la jauge) ;
+   « Aussi chez Orwen » en 2 x 2 dès 1140 px de large, une carte par ligne en dessous (nom, genre et bouton ne tiennent pas dans 330 px). */
+@container vp (min-width:641px){
+  .site .pr-jeu .at-suite .at-projets{ grid-template-columns:minmax(0,1fr) }
+  .site .pr-jeu .at-suite .at-projets > li:nth-child(-n+3){ border-top:1px solid #ffffff0f }
+  .site .pr-jeu .at-suite .at-projets > li:first-child{ border-top:0 }
+}
+@container vp (min-width:641px) and (max-width:1139px){
+  .site .pr-jeu .at-suite .at-jeux.court{ grid-template-columns:minmax(0,1fr) }
+}
